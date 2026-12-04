@@ -80,9 +80,7 @@ echo -e "\n${BCyan}Continuando con la instalación...${CReset}"
 rm -rf "$INSTALL_DIR"
 mkdir -p "$INSTALL_DIR/bin"
 
-cp -r "${HERE}/"* "$INSTALL_DIR/" 2>/dev/null
-rm -f "$INSTALL_DIR/install.sh" "$INSTALL_DIR/README.md" "$INSTALL_DIR/LICENSE"
-rm -rf "$INSTALL_DIR/screenshots" "$INSTALL_DIR/.git"
+cp -r "${HERE}"/*keshiki* "$INSTALL_DIR/" 2>/dev/null
 
 YAD_BIN=$(which yad)
 
