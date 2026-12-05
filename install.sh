@@ -41,10 +41,11 @@ sleep 0.3
 
 dep=(yad mpv haikei socat ffmpeg convert)
 opt_dep=(yt-dlp ffmpegthumbnailer xdotool wmctrl)
+yt_dep=(deno node qjs)
 missing=0
 
 for prog in "${dep[@]}"; do
-   if which "$prog" >/dev/null; then
+   if which "$prog" >/dev/null 2>&1; then
       echo -e "${PYellow}[*]${CReset} ${BCyan}${prog}${CReset} ${BGreen}Instalado.${CReset}"
    else
       echo -e "${PYellow}[*]${CReset} ${BCyan}${prog}${CReset} ${BRed}No está instalado (Requerido).${CReset}"
@@ -55,19 +56,30 @@ done
 
 echo ""
 for prog in "${opt_dep[@]}"; do
-   if which "$prog" >/dev/null; then
+   if which "$prog" >/dev/null 2>&1; then
       echo -e "${PYellow}[+]${CReset} ${BCyan}${prog}${CReset} ${BGreen}Instalado (Opcional).${CReset}"
    else
-      echo -e "${PYellow}[+]${CReset} ${BCyan}${prog}${CReset} ${BYellow}No instalado (Opcional para YouTube/miniaturas/escritorio).${CReset}"
+      echo -e "${PYellow}[+]${CReset} ${BCyan}${prog}${CReset} ${BYellow}No instalado (Opcional).${CReset}"
    fi
    sleep 0.1
 done
 
-if which yt-dlp >/dev/null; then
-   if which deno >/dev/null || which node >/dev/null || which qjs >/dev/null ; then
-      echo -e "${PYellow}[+]${CReset} ${BCyan}JS Runtime (deno/node/qjs)${CReset} ${BGreen}Instalado (Soporte YouTube completo).${CReset}"
+if which yt-dlp >/dev/null 2>&1; then
+   for prog in "${yt_dep[@]}"; do
+      if which "$prog" >/dev/null 2>&1; then
+         exist+=("$prog") res+=(0)
+      else
+         res+=(1)
+      fi
+      sleep 0.1
+   done
+
+   printf "${PYellow}[+]${CReset}"
+
+   if [[ ${res[@]} = *0* ]]; then
+      echo -e "${BCyan}JS Runtime: ${exist}${CReset} ${BGreen}Instalado (Soporte YouTube completo).${CReset}"
    else
-      echo -e "${PYellow}[+]${CReset} ${BCyan}JS Runtime (deno/node/qjs)${CReset} ${BYellow}No detectado (Requerido por yt-dlp para YouTube).${CReset}"
+      echo -e "${BCyan}JS Runtime:$res ${exist}${CReset} ${BYellow}No detectado (Requerido por yt-dlp para YouTube).${CReset}"
    fi
 fi
 
