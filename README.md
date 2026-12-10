@@ -2,7 +2,7 @@
 
 <p align="center">un gestor de fondos de pantalla animados liviano para Linux escrito en Bash.</p>
 
-<p align="center">Version<b> 1.1.5 <b></p>
+<p align="center">Version<b> 1.1.6 <b></p>
 
 # Keshiki ー景色ー
 
