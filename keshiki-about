@@ -10,7 +10,7 @@ else
    Lan=("Icon Art by" "Credits" "Close" "Created by" "About Keshiki")
 fi
 
-export tab1="${Lan[0]}" title="${Lan[1]}" tab2="${Lan[3]}" id="$RANDOM" close="${Lan[2]}" ver="1.1.5"
+export tab1="${Lan[0]}" title="${Lan[1]}" tab2="${Lan[3]}" id="$RANDOM" close="${Lan[2]}" ver="1.1.6"
 
 credits(){ 
    keshiki --plug=$id --tabnum=1 --text-align=center --selectable-labels --text="\nS.Konqi0139" &
