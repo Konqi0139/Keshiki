@@ -25,7 +25,7 @@ Keshiki es una alternativa liviana en Bash para fondos animados en Linux:
 - **Auto-pausa:** Detección de ventanas maximizadas y pantalla completa con bajo consumo de CPU.
 - **Control CLI & Systray:** Gestión mediante sockets IPC (`keshiki-cli`) y bandeja del sistema.
 
-<sup>**1**</sup> Pausa automáticamente la reproducción del video de fondo al detectar ventanas maximizadas (horizontal + vertical) o juegos en pantalla completa para priorizar los recursos de hardware (Actualmente exclusivo de X11).
+<sup>**1**</sup> Pausa automáticamente la reproducción del video de fondo al detectar ventanas maximizadas (horizontal + vertical) o juegos en pantalla completa para priorizar los recursos de hardware (Solo en X11).
 
 <sup>**2**</sup> Utiliza `socat` para enviar comandos limpios a `mpv` (como mutear, pausar o cerrar), evitando matar procesos a la fuerza y previniendo conflictos si estás reproduciendo otro video de forma externa.
 
@@ -59,9 +59,9 @@ sudo ./install.sh
 | `haikei` | Dibujado de video en la Root Window (X11) | Requerido |
 | `socat` | Sockets de comunicación IPC con mpv | Requerido |
 | `xdotool` / `wmctrl` | Monitoreo y detección de estado de ventanas | Opcional |
-| `nemo` | Iconos sobre el live wallpaper | Opcional |
+| `Maku` | Iconos sobre el live wallpaper | Opcional |
 | `ffmpeg` | Captura de fotogramas para las miniaturas | Requerido |
-| `imagemagick` | Tratamiento y redimensión de miniaturas | Requerido |
+| `imagemagick` | redimensión de miniaturas | Requerido |
 
 ---
 ### Instalación rápida de `haikei` (Si no está en tus repositorios)
@@ -103,7 +103,10 @@ sudo ./install.sh --remove
 
 Si encontrás algún error, tenés sugerencias sobre el consumo de recursos o querés proponer una nueva característica, sentite libre de abrir un **Issue** o enviar un **Pull Request** 🤗
 
-## Contribuidores ✨
+###  Proyectos mencionados
+[Koma](https://github.com/Konqi0139/Koma) [Haikei](https://github.com/Konqi0139/haikei) 
+
+### Contribuidores ✨
 
 * **S.Konqi0139** (Creador y desarrollador principal)
-* **Monstercat Guy Ü** (Arte del icono)
+* **Monstercat Guy Ü** (Arte de icono)
