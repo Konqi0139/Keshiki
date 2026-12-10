@@ -40,9 +40,10 @@ echo -e "${BCyan}Revisando dependencias de Keshiki...${CReset}\n"
 sleep 0.3
 
 dep=(yad mpv haikei socat ffmpeg convert)
-opt_dep=(yt-dlp ffmpegthumbnailer xdotool wmctrl)
+opt_dep=(maku koma yt-dlp ffmpegthumbnailer xdotool wmctrl)
 yt_dep=(deno node qjs)
 missing=0
+missing_eco=0
 
 for prog in "${dep[@]}"; do
    if which "$prog" >/dev/null 2>&1; then
@@ -59,7 +60,16 @@ for prog in "${opt_dep[@]}"; do
    if which "$prog" >/dev/null 2>&1; then
       echo -e "${PYellow}[+]${CReset} ${BCyan}${prog}${CReset} ${BGreen}Instalado (Opcional).${CReset}"
    else
-      echo -e "${PYellow}[+]${CReset} ${BCyan}${prog}${CReset} ${BYellow}No instalado (Opcional).${CReset}"
+      case "$prog" in
+         maku)
+            echo -e "${PYellow}[+]${CReset} ${BCyan}${prog}${CReset} ${BYellow}No instalado (Opcional - Motor libmpv sin bordes para videos locales).${CReset}"
+            missing_eco=1 ;;
+         koma)
+            echo -e "${PYellow}[+]${CReset} ${BCyan}${prog}${CReset} ${BYellow}No instalado (Opcional - Gestor de íconos transparentes sobre el fondo).${CReset}"
+            missing_eco=1 ;;
+         *)
+            echo -e "${PYellow}[+]${CReset} ${BCyan}${prog}${CReset} ${BYellow}No instalado (Opcional).${CReset}" ;;
+      esac
    fi
    sleep 0.1
 done
@@ -74,13 +84,17 @@ if which yt-dlp >/dev/null 2>&1; then
       sleep 0.1
    done
 
-   printf "${PYellow}[+]${CReset}"
+   printf "${PYellow}[+]${CReset} "
 
    if [[ ${res[@]} = *0* ]]; then
-      echo -e "${BCyan}JS Runtime: ${exist}${CReset} ${BGreen}Instalado (Soporte YouTube completo).${CReset}"
+      echo -e "${BCyan}JS Runtime (${exist[*]}):${CReset} ${BGreen}Instalado (Soporte YouTube completo).${CReset}"
    else
-      echo -e "${BCyan}JS Runtime:$res ${exist}${CReset} ${BYellow}No detectado (Requerido por yt-dlp para YouTube).${CReset}"
+      echo -e "${BCyan}JS Runtime:${CReset} ${BYellow}No detectado (Requerido por yt-dlp para YouTube).${CReset}"
    fi
+fi
+
+if [ "$missing_eco" -eq 1 ]; then
+   echo -e "\n${BCyan}Tip:${CReset} Puedes obtener ${BCyan}maku${CReset} y ${BCyan}koma${CReset} en: https://github.com/Konqi0139"
 fi
 
 if [ "$missing" -eq 1 ]; then
@@ -94,7 +108,7 @@ mkdir -p "$INSTALL_DIR/bin"
 
 cp -r "${HERE}"/*keshiki* "$INSTALL_DIR/" 2>/dev/null
 
-YAD_BIN=$(which yad)
+YAD_BIN=$(which yad 2>/dev/null)
 
 if [ -n "$YAD_BIN" ]; then
    ln -sf "$YAD_BIN" "$INSTALL_DIR/bin/keshiki"

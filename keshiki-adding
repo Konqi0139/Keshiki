@@ -13,7 +13,8 @@ if [[ $LANG == es* ]]; then
    "Seleccionar"
    "Seleccionar archivos o carpetas locales:" 
    "O pegar un enlace de YouTube / Stream:"
-   "Buscar...")
+   "Buscar..."
+   "Obteniendo información y miniatura del enlace...\nPor favor espere.")
 else 
    Lan=("Add Content to Keshiki" 
    "Cancel" 
@@ -21,7 +22,8 @@ else
    "Select"
    "Select local files or folders:" 
    "Or paste a YouTube / Stream link:"
-   "Browse...")
+   "Browse..."
+   "Fetching link metadata and thumbnail...\nPlease wait.")
 fi
 
 cd "$HOME"
@@ -64,9 +66,15 @@ if [ -s "$list" ]; then
    wait )
 fi
 
-if [ -n "$url_input" ] && [[ "$url_input" =~ ^https:// ]]; then
+if [ -n "$url_input" ] && [[ "$url_input" =~ ^https?:// ]]; then
    echo "Procesando enlace web..."
-   "${HERE}/keshiki-add" "$url_input"
+   (
+      echo "# ${Lan[7]}"
+      "${HERE}/keshiki-add" "$url_input" >/dev/null 2>&1
+      echo "# 100"
+   ) | keshiki --progress --pulsate --auto-close --no-buttons \
+       --window-icon="$ICON" --center --width=380 --height=110 \
+       --borders=12 --title="${Lan[0]}" --text="${Lan[7]}"
 fi
 
 exit 0

@@ -5,39 +5,46 @@
 # nombrarme como autor del script
 
 export num="$RANDOM" PATH="${HOME}/.local/bin:${HOME}/.deno/bin:${PATH}"
-DIRCONFIG="${DIRCONFIG:-$HOME/.config/keshiki/}"
-ICON="${ICON:-$(dirname "$(readlink -f "${0}")")/keshiki.png}"
+DIRCONFIG="${DIRCONFIG:-$HOME/.config/keshiki/}" ICON="${ICON:-$(dirname "$(readlink -f "${0}")")/keshiki.png}"
 txt="/tmp/keshiki_archives_${num}.txt" file="${1}" JS_ARG=""
 
-
-if command -v deno >/dev/null 2>&1; then
+if which deno >/dev/null 2>&1; then
    JS_ARG="--js-runtimes deno"
-elif command -v node >/dev/null 2>&1; then
+elif which node >/dev/null 2>&1; then
    JS_ARG="--js-runtimes node"
-elif command -v qjs >/dev/null 2>&1; then
+elif which qjs >/dev/null 2>&1; then
    JS_ARG="--js-runtimes quickjs"
 fi
 
 [ ! -d "${DIRCONFIG}desktops/" ] && mkdir -p "${DIRCONFIG}desktops/"
 
 variables(){ 
-   if [[ "$file" =~ youtube\.com/watch\?v= || "$file" =~ youtu\.be/ || "$file" =~ youtube\.com/shorts/ ]]; then
+   if [[ "$file" =~ youtube\.com/watch\?v= || "$file" =~ youtu\.be/ || "$file" =~ youtube\.com/shorts/ || "$file" =~ youtube\.com/live/ ]]; then
        export is_url="TRUE"
        export format="[YouTube]"
        
-       if command -v yt-dlp >/dev/null 2>&1; then
-          metadata=$(yt-dlp $JS_ARG --no-warnings --no-playlist --print "%(is_live)s|%(duration_string)s|%(title)s" "${file}" )
+       if which yt-dlp >/dev/null 2>&1; then
+          # Una sola consulta: obtiene metadatos y descarga/convierte la miniatura al mismo tiempo
+          metadata=$(yt-dlp $JS_ARG --no-warnings --no-playlist --no-simulate \
+             --skip-download --write-thumbnail --convert-thumbnails jpg \
+             -o "/tmp/yt_frame${num}" \
+             --print "%(is_live)s|%(duration_string)s|%(title)s" "${file}")
+          
           IFS='|' read -r is_live duration_raw file_name <<< "$metadata"
+
+          local downloaded_thumb
+          downloaded_thumb=$(find /tmp/ -maxdepth 1 -name "yt_frame${num}.*" | head -1)
+          [ -f "$downloaded_thumb" ] && mv "$downloaded_thumb" "/tmp/frame${num}.jpg"
 
           [ -z "$file_name" ] && file_name="YouTube Video ${num}"
 
           if [ "$is_live" = "True" ]; then
-                duration="En Vivo (Live)"
+             duration="En Vivo (Live)"
           else
              [ -z "$duration_raw" ] && duration_raw="00:00"
              duration="Streaming ($duration_raw)"
           fi
-            resolution_fps="Auto (yt-dlp)"
+          resolution_fps="Auto (yt-dlp)"
        else
           file_name="YouTube Video ${num}"
           duration="Streaming"
@@ -68,17 +75,11 @@ variables(){
 desktop(){ 
    if [ "$is_url" = "TRUE" ]; then
       NAME=$(sed "s/[=,.|\/:'&]//g;s/ /_/g;s/[^A-Za-z0-9_]//g" <<<"${file_name}")
+      [ -z "$NAME" ] && NAME="yt_${num}"
       DIR="${DIRCONFIG}resources/${NAME}"
       mkdir -p "${DIR}"
 
-      if command -v yt-dlp >/dev/null 2>&1; then
-         yt-dlp $JS_ARG --no-warnings --no-playlist --write-thumbnail \
-         --skip-download --convert-thumbnails jpg -o "/tmp/yt_frame${num}" "${file}"
-         local downloaded_thumb
-         downloaded_thumb=$(find /tmp/ -maxdepth 1 -name "yt_frame${num}.*" | head -1)
-         [ -f "$downloaded_thumb" ] && mv "$downloaded_thumb" "/tmp/frame${num}.jpg"
-      fi
-
+      # La miniatura ya fue descargada en variables(); solo usamos el ícono por defecto si falló
       [ ! -f "/tmp/frame${num}.jpg" ] && cp "${ICON}" "/tmp/frame${num}.jpg" 2>/dev/null
    else
       full_name="${file##*/}" 
@@ -87,14 +88,14 @@ desktop(){
       DIR="${DIRCONFIG}resources/${NAME}"
       mkdir -p "${DIR}"
 
-      if command -v ffmpegthumbnailer >/dev/null 2>&1; then
+      if which ffmpegthumbnailer >/dev/null 2>&1; then
          ffmpegthumbnailer -i "${file}" -s 140 -o "/tmp/frame${num}.jpg" 2>/dev/null
-        else
+      else
          ffmpeg -y -i "${file}" -ss 00:00:01 -vframes 1 "/tmp/frame${num}.jpg" 2>/dev/null
       fi
    fi
     
-   if command -v convert >/dev/null; then 
+   if which convert >/dev/null; then 
       convert "/tmp/frame${num}.jpg" -resize 139x79 "${DIR}/image.jpg" 2>/dev/null
    else 
       ffmpeg -y -i "/tmp/frame${num}.jpg" -vf "scale=139:78" "${DIR}/image.jpg" 2>/dev/null
@@ -122,7 +123,6 @@ EOF
  
    rm -f "/tmp/frame${num}.jpg" "/tmp/yt_frame${num}"*
 }
-
 
 if [ -d "$file" ] && [ "$is_url" != "TRUE" ]; then 
    cd "$file" || exit 1

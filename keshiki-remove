@@ -38,6 +38,7 @@ while read -r opt; do
    
    if [ "$opt" = "${Lan[0]}" ]; then
       rm -rf "${DIRCONFIG}resources" "${DIRCONFIG}desktops"
+      sleep 1s
       restart
       break
    else

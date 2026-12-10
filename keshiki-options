@@ -16,7 +16,7 @@ options(){
    "Activar audio"
    "Volumen"
    "Mostrar keshiki en bandeja del sistema"
-   "Iniciar wallpaper debajo del escritorio\n(requiere: nemo-desktop)"
+   "Iniciar wallpaper debajo del escritorio\n(requiere: koma o nemo-desktop)"
    "Acerca de"
    "Cancelar"
    "Aplicar")
@@ -29,7 +29,7 @@ options(){
    "Enable audio"
    "Volume"
    "Show keshiki in system tray"
-   "Start wallpaper below of desktop\n(requires: nemo-desktop)"
+   "Start wallpaper below of desktop\n(requires: koma or nemo-desktop)"
    "About"
    "Cancel"
    "Apply")
@@ -63,10 +63,16 @@ options(){
 
    [ "$vie" = TRUE ] && vie1='' || vie1='--generic'
    [ "$aud" = TRUE ] && aud1='--audio=1' || aud1='--no-audio'
-   [ "$bel" = TRUE ] && if pidof nemo-desktop >/dev/null; then
-      Name_DESK=$(wmctrl -l | cut -d' ' -f4-7 | grep -e '^Escritorio$' -e '^Desktop$')
-      Desktop_ID=$(xdotool search --name "^$Name_DESK$" | head -1)
-      wmctrl -ia "$Desktop_ID"; fi
+   if [ "$bel" = TRUE ]; then
+      if which koma >/dev/null; then
+         pidof koma >/dev/null || koma &
+         killall -q -USR1 koma
+      elif pidof nemo-desktop >/dev/null; then
+         Name_DESK=$(wmctrl -l | cut -d' ' -f4-7 | grep -e '^Escritorio$' -e '^Desktop$')
+         Desktop_ID=$(xdotool search --name "^$Name_DESK$" | head -1)
+         wmctrl -ia "$Desktop_ID"
+      fi
+   fi
 
    echo -e "# configuration of keshiki\n\nview=($vie $vie1)\ndef_resol=${res% ${Lan[2]#*|}}\nmonitors=($scr)\naudio=($aud $aud1 $vol)\nsystemtray=$sys\nbelow_desk=$bel\nopacity=$opacity" >"${CONFIG}"
    [ "$vie" != "${view[0]}" ] && restart

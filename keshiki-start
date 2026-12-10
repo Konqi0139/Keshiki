@@ -44,11 +44,6 @@ fi
  
 echo -e "\n${BCyan}${wallpaper}${CReset}\n"
 
-([ "$below_desk" = TRUE ] && if pidof nemo-desktop >/dev/null; then sleep 1.039s
-   Name_DESK=$(wmctrl -l | cut -d' ' -f4-7 | grep -e '^Escritorio$' -e '^Desktop$')
-   Desktop_ID=$(xdotool search --name "^$Name_DESK$" | head -1)
-   wmctrl -ia "$Desktop_ID"; fi) &
-
 if [[ "${monitors[@]}" = *onitor* ]]; then
    find=": +\*"
 elif [[ "${monitors}" =~ (Todos|ALL) ]]; then
@@ -57,18 +52,30 @@ else
    find="${monitors[1]#"*"}"
 fi
 
+( sleep 1.39s
+if [ "$below_desk" = TRUE ]; then
+   if pidof koma >/dev/null; then
+      killall -q -USR1 koma
+   elif pidof nemo-desktop >/dev/null; then
+      Name_DESK=$(wmctrl -l | cut -d' ' -f4-7 | grep -e '^Escritorio$' -e '^Desktop$')
+      Desktop_ID=$(xdotool search --name "^$Name_DESK$" | head -1)
+      wmctrl -ia "$Desktop_ID"
+   fi
+fi ) &
+
+extrarg=
+
 while read -r scr; do
    [ -z "$scr" ] && continue
-   sockfile="/tmp/mpv_${scr}.sock"
-   pidfile="/run/user/$UID/haikei_${scr}.pid"
+   sockfile="/tmp/mpv_${scr}.sock" pidfile="/run/user/$UID/haikei_${scr}.pid"
 
    if [ -S "$sockfile" ] && [ -f "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
       printf '{ "command": ["loadfile", "%s", "replace"] }\n' "${wallpaper}" | socat - "$sockfile" >/dev/null 2>&1
    else
       rm -f "$sockfile" "$pidfile"
-      haikei -m "$scr" -sp -st -nf -d -s -fdt -o "$opacity" -ap "$sockfile" -p "$pidfile" -- \
-      mpv -wid WID --loop ${audio[1]} --no-osd-bar --no-border ${YTDL_FMT:+--ytdl-format="$YTDL_FMT"} \
-      --volume=${audio[2]} --no-osc --input-ipc-server="$sockfile" ${YTDL_JS:+"$YTDL_JS"} \
-      --no-resume-playback --input-vo-keyboard=no "$wallpaper"
+      haikei -m "$scr" -sp -st -un -nf -d $desk -s -fdt -o "$opacity" -ap "$sockfile" -p "$pidfile" -- \
+      mpv -wid WID --loop ${audio[1]} --no-osd-bar ${YTDL_FMT:+--ytdl-format="$YTDL_FMT"} \
+      --volume=${audio[2]} --no-osc --input-ipc-server="$sockfile" ${YTDL_JS:+"$YTDL_JS"} --border=no \
+      --no-resume-playback --input-vo-keyboard=no --no-window-dragging $extrarg "$wallpaper"
    fi
 done <<<$(xrandr --listmonitors | grep "$find" | sed "s/[:+*]//g" | cut -d' ' -f3)
