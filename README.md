@@ -59,7 +59,7 @@ sudo ./install.sh
 | `haikei` | Dibujado de video en la Root Window (X11) | Requerido |
 | `socat` | Sockets de comunicación IPC con mpv | Requerido |
 | `xdotool` / `wmctrl` | Monitoreo y detección de estado de ventanas | Opcional |
-| `Maku` | Iconos sobre el live wallpaper | Opcional |
+| `Koma` | Iconos sobre el live wallpaper | Opcional |
 | `ffmpeg` | Captura de fotogramas para las miniaturas | Requerido |
 | `imagemagick` | redimensión de miniaturas | Requerido |
 
