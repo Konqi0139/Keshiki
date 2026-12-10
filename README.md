@@ -105,6 +105,7 @@ Si encontrás algún error, tenés sugerencias sobre el consumo de recursos o qu
 
 ###  Proyectos mencionados
 [Koma](https://github.com/Konqi0139/Koma)
+
 [Haikei](https://github.com/Konqi0139/haikei) 
 
 ### Contribuidores ✨
