@@ -89,7 +89,7 @@ sudo ./install.sh --remove
 
 | Interfaz Principal | Selección de Wallpapers |
 | :---: | :---: |
-| ![Keshiki GUI](screenshots/preview.png) | ![Selector de archivos](screenshots/file-selector.png) |
+| ![Keshiki GUI](screenshots/preview.png)  ![Selector de archivos](screenshots/file-selector.png) |
 
 | Bandeja del Sistema (Systray) | Opciones y Configuración |
 | :---: | :---: |
@@ -104,7 +104,8 @@ sudo ./install.sh --remove
 Si encontrás algún error, tenés sugerencias sobre el consumo de recursos o querés proponer una nueva característica, sentite libre de abrir un **Issue** o enviar un **Pull Request** 🤗
 
 ###  Proyectos mencionados
-[Koma](https://github.com/Konqi0139/Koma) [Haikei](https://github.com/Konqi0139/haikei) 
+[Koma](https://github.com/Konqi0139/Koma)
+[Haikei](https://github.com/Konqi0139/haikei) 
 
 ### Contribuidores ✨
 
