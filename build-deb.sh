@@ -5,7 +5,7 @@
 set -e
 
 PKG_NAME="keshiki"
-VERSION="1.1.5"
+VERSION="1.1.6"
 ARCH="all"
 BUILD_DIR="build_${PKG_NAME}_${VERSION}_${ARCH}"
 HERE="$(dirname "$(readlink -f "${0}")")"
