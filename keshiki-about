@@ -9,8 +9,9 @@ if [[ $LANG = es* ]]; then
 else 
    Lan=("Icon Art by" "Credits" "Close" "Created by" "About Keshiki")
 fi
+[ -z "$YAD_IMG_TOP" ] && [ "$(yad --version | cut -d. -f1)" = "0" ] && YAD_IMG_TOP="--image-on-top"
 
-export tab1="${Lan[0]}" title="${Lan[1]}" tab2="${Lan[3]}" id="$RANDOM" close="${Lan[2]}" ver="1.1.6"
+export tab1="${Lan[0]}" title="${Lan[1]}" tab2="${Lan[3]}" id="$RANDOM" close="${Lan[2]}" ver="1.1.7"
 
 credits(){ 
    keshiki --plug=$id --tabnum=1 --text-align=center --selectable-labels --text="\nS.Konqi0139" &
@@ -25,7 +26,7 @@ credits(){
 } 
 export -f credits
 
-keshiki --form --window-icon="$ICON" --image-on-top --image="${HERE}/about-keshiki.png" \
+keshiki --form --window-icon="$ICON" $YAD_IMG_TOP --image="${HERE}/about-keshiki.png" \
 --align=center --borders=5 --selectable-labels --field="<span></span>":LBL --center \
 --field="<span $Color><b><big>Keshiki</big></b></span>":LBL --field="$ver":LBL \
 --field="Keshiki es un gestor de fondos de pantalla animados.":LBL \

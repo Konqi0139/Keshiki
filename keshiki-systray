@@ -9,6 +9,13 @@ export CONFIG="${DIRCONFIG}keshiki.cfg" ICON="${HERE}/keshiki.png" PATH="${HERE}
 
 pidof yadsystray >/dev/null && exit 0
 
+YAD_VER=$(yad --version | cut -d. -f1)
+if [ "$YAD_VER" = "0" ]; then
+   export YAD_SEP="--dialog-sep" YAD_IMG_TOP="--image-on-top"
+else
+   export YAD_SEP="" YAD_IMG_TOP=""
+fi
+
 if [[ $LANG == es* ]]; then 
    Lan=("Acerca de" 
    "Cerrar Keshiki" 

@@ -10,12 +10,18 @@ export CONFIG="${DIRCONFIG}keshiki.cfg" playlist_file="${DIRCONFIG}playlist.txt"
 
 list_tmp=$(mktemp /tmp/keshiki_pl.XXXXXX)
 
-get_media_path(){
+get_media_info(){
    local desk_name="$1"
    local desk_file="${DIRCONFIG}desktops/${desk_name}.desktop"
    [ ! -f "$desk_file" ] && return 1
 
-   awk -F'"' '/^Exec=/{print $2}' "$desk_file"
+   local exec_line media_path stream_type
+   exec_line=$(grep '^Exec=' "$desk_file")
+   media_path=$(awk -F'"' '{print $2}' <<<"$exec_line")
+   stream_type=$(awk -F'"' '{print $3}' <<<"$exec_line" | tr -d ' ')
+   [ -z "$stream_type" ] && stream_type="vod"
+
+   printf '%s|%s\n' "$media_path" "$stream_type"
 }
 
 loop_playlist(){ 
@@ -23,22 +29,22 @@ loop_playlist(){
    total=${#items[@]}
    [ "$total" -eq 0 ] && exit 0
 
-   first_media=$(get_media_path "${items[0]}")
-   [ -n "$first_media" ] && "${HERE}/keshiki-start" "$first_media" &
-   sleep 0.39s; index=0
+   IFS='|' read -r first_media first_type <<<"$(get_media_info "${items[0]}")"
+   [ -n "$first_media" ] && "${HERE}/keshiki-start" "$first_media" "$first_type" &
+   sleep 0.5s; index=0
 
    while ls /run/user/$UID/haikei_*.pid >/dev/null 2>&1; do
       sleep "${1}"m
-    
-      index=$(( (index + 1) % total )) next_media=$(get_media_path "${items[$index]}")
-   
+      ls /run/user/$UID/haikei_*.pid >/dev/null 2>&1 || break
+
+      index=$(( (index + 1) % total ))
+      IFS='|' read -r next_media next_type <<<"$(get_media_info "${items[$index]}")"
+
       if [ -n "$next_media" ]; then
-         for s in /tmp/mpv_*.sock; do
-            [ -S "$s" ] && printf '{ "command": ["loadfile", "%s", "replace"] }\n' "${next_media}" | socat - "$s" >/dev/null 2>&1
-         done
+         "${HERE}/keshiki-start" "$next_media" "$next_type" &
       fi
    done
-   exit 139
+   exit 0
 }
 
 for desk in "${DIRCONFIG}desktops/"*.desktop; do 
@@ -71,29 +77,31 @@ select=$(keshiki --window-icon="$ICON" --center --list --checklist --width=839 -
 ret=$?
 
 if [ $ret -eq 2 ]; then
-   killall keshiki-playlist 2>/dev/null
+   for pid in $(pidof -x "keshiki-playlist"); do
+      [ "$pid" != "$$" ] && kill -15 "$pid" 2>/dev/null
+   done
    keshiki --window-icon="$ICON" --center --info --timeout=2 --text="Rotación de playlist detenida."
    exit 0
 fi
 
 if [ $ret -eq 0 ]; then
-   echo "$select" | cut -f3 -d'|' >"$playlist_file"
+   cut -f3 -d'|' <<<"$select" >"$playlist_file"
    
    if [ ! -s "$playlist_file" ]; then
       keshiki --window-icon="$ICON" --center --warning --text="No seleccionaste ningún wallpaper."
       exit 0
    fi
 
-   interval=$(keshiki --window-icon="$ICON" --center --scale --width=400 \
-   --title="Intervalo de rotación" \
+   interval=$(keshiki --window-icon="$ICON" --center \
+   --title="Intervalo de rotación" --width=400 --scale \
    --text="Seleccioná cada cuántos minutos cambiar de fondo:" \
    --value=15 --min-value=1 --max-value=120 --step=1 \
    --button="Cancelar!gtk-cancel":1 \
    --button="Iniciar!gtk-ok":0)
    if [ $? -eq 0 ] && [[ "$interval" =~ ^[0-9]+$ ]]; then
       for pid in $(pidof -x "keshiki-playlist"); do
-         [ "$pid" != "$$" ] && kill "$pid" 2>/dev/null
+         [ "$pid" != "$$" ] && kill -15 "$pid" 2>/dev/null
       done
-      loop_playlist "$interval"
+      loop_playlist "$interval" &
    fi
 fi

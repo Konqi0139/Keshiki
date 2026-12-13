@@ -17,7 +17,7 @@ else
    [ -f "$last_wall" ] && grep -qF "${wallpaper}" "$last_wall" || echo "${wallpaper}" >"$last_wall"
 fi
 
-if [[ "$wallpaper" =~ ^https:// ]]; then
+if [[ "$wallpaper" =~ ^https?:// ]]; then
    if command -v deno >/dev/null 2>&1; then
       JS_BIN="deno"
    elif command -v node >/dev/null 2>&1; then
@@ -54,7 +54,9 @@ fi
 
 ( sleep 1.39s
 if [ "$below_desk" = TRUE ]; then
-   if pidof koma >/dev/null; then
+   if which koma >/dev/null 2>&1; then
+      pidof koma >/dev/null || koma &
+      sleep 0.2
       killall -q -USR1 koma
    elif pidof nemo-desktop >/dev/null; then
       Name_DESK=$(wmctrl -l | cut -d' ' -f4-7 | grep -e '^Escritorio$' -e '^Desktop$')
@@ -63,19 +65,44 @@ if [ "$below_desk" = TRUE ]; then
    fi
 fi ) &
 
-extrarg=
+if [[ ! "$wallpaper" =~ ^https?:// ]] && command -v maku >/dev/null 2>&1; then
+   target_engine="maku"
+else
+   target_engine="mpv"
+fi
 
 while read -r scr; do
    [ -z "$scr" ] && continue
-   sockfile="/tmp/mpv_${scr}.sock" pidfile="/run/user/$UID/haikei_${scr}.pid"
+   sockfile="/tmp/mpv_${scr}.sock"
+   pidfile="/run/user/$UID/haikei_${scr}.pid"
+   reuse_instance=0
 
    if [ -S "$sockfile" ] && [ -f "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
+      haikei_pid=$(cat "$pidfile")
+      child_comm=$(ps -o comm= --ppid "$haikei_pid" 2>/dev/null | head -1)
+
+      if [ "$child_comm" = "$target_engine" ]; then
+         reuse_instance=1
+      else
+         echo '{ "command": ["quit"] }' | socat - "$sockfile" 2>/dev/null
+         sleep 0.15
+      fi
+   fi
+
+   if [ "$reuse_instance" -eq 1 ]; then
       printf '{ "command": ["loadfile", "%s", "replace"] }\n' "${wallpaper}" | socat - "$sockfile" >/dev/null 2>&1
    else
       rm -f "$sockfile" "$pidfile"
-      haikei -m "$scr" -sp -st -un -nf -d $desk -s -fdt -o "$opacity" -ap "$sockfile" -p "$pidfile" -- \
-      mpv -wid WID --loop ${audio[1]} --no-osd-bar ${YTDL_FMT:+--ytdl-format="$YTDL_FMT"} \
-      --volume=${audio[2]} --no-osc --input-ipc-server="$sockfile" ${YTDL_JS:+"$YTDL_JS"} --border=no \
-      --no-resume-playback --input-vo-keyboard=no --no-window-dragging $extrarg "$wallpaper"
+      if [ "$target_engine" = "maku" ]; then
+         MAKU_MUTE=""
+         [[ "${audio[1]}" == *"no-audio"* ]] && MAKU_MUTE="--audio=0"
+         haikei -m "$scr" -sp -st -nf -d $desk -s -fdt -o "$opacity" -ap "$sockfile" -p "$pidfile" -- \
+         maku -w WID -s "$sockfile" $MAKU_MUTE --volume "${audio[2]}" "$wallpaper"
+      else
+         haikei -m "$scr" -sp -st -nf -d $desk -s -fdt -o "$opacity" -ap "$sockfile" -p "$pidfile" -- \
+         mpv -wid WID --loop ${audio[1]} --no-osd-bar --no-border ${YTDL_FMT:+--ytdl-format="$YTDL_FMT"} \
+         --volume=${audio[2]} --no-osc --input-ipc-server="$sockfile" ${YTDL_JS:+"$YTDL_JS"} \
+         --no-resume-playback --input-vo-keyboard=no "$wallpaper"
+      fi
    fi
 done <<<$(xrandr --listmonitors | grep "$find" | sed "s/[:+*]//g" | cut -d' ' -f3)

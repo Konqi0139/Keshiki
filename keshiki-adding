@@ -34,7 +34,7 @@ Select_files(){ Exit
    --title="$title" --center --width=931 --height=639 \
    --button="<span $Color>$bt1</span>!gtk-cancel:1" \
    --button="<span $Color>$bt2</span>!document-open:0" \
-   --file-filter="Video | *.mp4 *.mkv *.webm *.mov *.avi" --file-filter="Imagen | *.gif" > "$list"
+   --file-filter="Video | *.mp4 *.mkv *.webm *.mov *.avi *.MP4 *.MKV *.WEBM *.MOV *.AVI" --file-filter="Imagen | *.gif *.GIF" > "$list"
 }
 export -f Select_files
 
@@ -52,6 +52,8 @@ res=$(keshiki --window-icon="$ICON" --center --width=539 --height=139 --form \
 --button="<span $Color>${Lan[2]}</span>!gtk-ok:0")
 
 url_input=$(cut -d'|' -f2 <<<"$res")
+url_input="${url_input#"${url_input%%[![:space:]]*}"}"
+url_input="${url_input%"${url_input##*[![:space:]]}"}"
 
 if [ -s "$list" ]; then
    echo "Procesando archivos locales..."
@@ -69,9 +71,9 @@ fi
 if [ -n "$url_input" ] && [[ "$url_input" =~ ^https?:// ]]; then
    echo "Procesando enlace web..."
    (
-      echo "# ${Lan[7]}"
+      echo "1"
       "${HERE}/keshiki-add" "$url_input" >/dev/null 2>&1
-      echo "# 100"
+      echo "100"
    ) | keshiki --progress --pulsate --auto-close --no-buttons \
        --window-icon="$ICON" --center --width=380 --height=110 \
        --borders=12 --title="${Lan[0]}" --text="${Lan[7]}"

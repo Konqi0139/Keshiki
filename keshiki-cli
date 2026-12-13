@@ -4,7 +4,7 @@
 # Eres libre de modificarlo a tu gusto, solo te pido
 # nombrarme como autor del script
 
-export HERE="$(dirname "$(readlink -f "${0}")")" DIRCONFIG="$HOME/.config/keshiki/"
+export HERE="$(dirname "$(readlink -f "${0}")")" DIRCONFIG="$HOME/.config/keshiki/" ver='1.1.7'
 export CONFIG="${DIRCONFIG}keshiki.cfg" list_wall="/tmp/keshiki_list_wall.txt" script=${0##*/}
 
 [ -f "${CONFIG}" ] && source "${CONFIG}"
@@ -75,12 +75,11 @@ ${Lan[1]}:
 \t\t     ${Lan[9]}
 \t-a ${Lan[10]}\n"
 }
-
 restore(){ 
-   [ "$systemtray" = "TRUE" ] && "${HERE}/keshiki-systray" &
+   pidof yadsystray >/dev/null || { [ "$systemtray" = "TRUE" ] && "${HERE}/keshiki-systray" & }
    "${HERE}/keshiki-start" &
-   sleep 3.9s
-   exit 139
+   sleep 0.5s
+   exit 0
 }
 
 toggle_pause() {
@@ -96,24 +95,30 @@ toggle_pause() {
 }
 
 finish(){ 
+   killall -q -9 keshiki-playlist
+
    if [[ "$1" =~ ^[0-9]+$ ]]; then
       get_sockfile
       local target="${sockfile[$1]}"
+      local pidfile="/run/user/$UID/haikei_${1}.pid"
       echo "Finish in Monitor: $1"
       if [ -n "$target" ] && [ -S "$target" ]; then
          echo '{ "command": ["quit"] }' | socat - "$target" >/dev/null 2>&1
-         rm -f "$target"
       fi
+      [ -f "$pidfile" ] && kill "$(cat "$pidfile")" 2>/dev/null
+      rm -f "$target" "$pidfile"
    elif [ "$1" = all ]; then
       get_sockfile
       echo "Finish in Monitor(s): $1"
       for all in "${sockfile[@]}"; do
-         echo '{ "command": ["quit"] }' | socat - "$all" >/dev/null 2>&1
+         [ -S "$all" ] && echo '{ "command": ["quit"] }' | socat - "$all" >/dev/null 2>&1
          rm -f "$all"
       done
+      for pf in /run/user/$UID/haikei_*.pid; do
+         [ -f "$pf" ] && kill "$(cat "$pf")" 2>/dev/null
+         rm -f "$pf"
+      done
    fi
-
-   killall -q -9 keshiki-playlist
 }
 
 list_wallpaper(){ 
@@ -182,7 +187,7 @@ add(){
 while getopts ":hvrtlf:s:a:" arg; do 
    case "$arg" in
       h)  print_help ;;
-      v)  echo -e "\n\e[5;01m$BCyan $script$CReset Version 1.1.5\n" ;;
+      v)  echo -e "\n\e[5;01m$BCyan $script$CReset Version $ver\n" ;;
       r)  restore ;;
       t)  toggle_pause ;;
       f)  finish "$OPTARG" ;;
