@@ -27,7 +27,7 @@ Keshiki es una alternativa liviana en Bash para fondos animados en Linux:
 
 <sup>**1**</sup> Pausa automáticamente la reproducción del video de fondo al detectar ventanas maximizadas (horizontal + vertical) o juegos en pantalla completa para priorizar los recursos de hardware (Solo en X11).
 
-<sup>**2**</sup> Utiliza `socat` para enviar comandos limpios a `mpv` (como mutear, pausar o cerrar), evitando matar procesos a la fuerza y previniendo conflictos si estás reproduciendo otro video de forma externa.
+<sup>**2**</sup> Utiliza `socat` para enviar comandos limpios a `mpv` (como pausar/reproducir, o cerrar), evitando matar procesos a la fuerza y previniendo conflictos si estás reproduciendo otro video de forma externa.
 
 <sup>**3**</sup> Utiliza `ffmpeg` o `ffmpegthumbnailer` para extraer fotogramas exactos y `imagemagick` para el reescalado óptimo dentro de la interfaz gráfica.
 
